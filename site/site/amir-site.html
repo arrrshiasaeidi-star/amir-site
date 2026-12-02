@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMIR | Fashion Center</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f5ef;color:#24221f;font-family:Tahoma,Arial,sans-serif}
+header{text-align:center;padding:45px 15px 28px;background:#fff}
+.brand{display:inline-flex;flex-direction:column;background:#161616;color:white;padding:14px 38px;letter-spacing:5px;font-family:Arial,sans-serif}
+.brand span{font-size:34px;font-weight:bold}
+.brand small{letter-spacing:3px;font-size:10px;margin-top:5px}
+header p{font-size:13px;color:#777;margin-top:20px}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:18px 10px}
+button{font:inherit;border:1px solid #252525;background:#252525;color:white;border-radius:2px;padding:10px 17px;cursor:pointer}
+nav button{background:transparent;color:#333;border-color:#ddd}
+nav button.active{background:#222;color:white}
+main{max-width:1150px;margin:auto;padding:20px}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.product{background:white;padding:11px}
+.product img{width:100%;aspect-ratio:3/4;object-fit:cover;background:#eee;display:block}
+.product h3{font-size:15px;margin:12px 0 6px}
+.product p{font-size:13px;color:#777;white-space:pre-wrap;line-height:1.8}
+#empty{text-align:center;padding:50px 10px;color:#999}
+footer{text-align:center;padding:38px;color:#777;font-size:12px;line-height:2}
+#adminToggle{position:fixed;bottom:15px;left:15px;border-radius:50%;width:46px;height:46px;font-size:20px}
+dialog{border:0;border-radius:5px;max-width:440px;width:92%;padding:24px;background:white;box-shadow:0 15px 70px #0004}
+dialog::backdrop{background:#0007}
+dialog input,dialog textarea,dialog select{display:block;width:100%;font:inherit;padding:12px;margin:12px 0;border:1px solid #ddd;background:white;border-radius:2px}
+dialog textarea{min-height:90px}
+.secondary{background:white;color:#333;border-color:#ccc}
+#adminList{margin-top:20px}
+#adminList .row{display:flex;justify-content:space-between;align-items:center;padding:10px 3px;border-bottom:1px solid #eee;font-size:13px;gap:10px}
+#adminList button{background:#8c2929;border:0}
+#message{font-size:13px;color:#a33;margin:10px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><span>AMIR</span><small>FASHION CENTER</small></div>
+<p>پوشاک امیر · انتخابی برای تمام خانواده</p>
+</header>
+<nav>
+<button data-cat="all" class="active">همه</button>
+<button data-cat="baby">نوزاد</button>
+<button data-cat="kids">کودک</button>
+<button data-cat="teen">نوجوان</button>
+<button data-cat="women">زنانه</button>
+<button data-cat="men">مردانه</button>
+</nav>
+<main>
+<div id="products" class="products"></div>
+<p id="empty">محصولات جدید به‌زودی</p>
+</main>
+<footer>AMIR · FASHION CENTER<br><small>خرید حضوری در فروشگاه</small></footer>
+<button id="adminToggle" aria-label="مدیریت فروشگاه">⚙</button>
+<dialog id="admin">
+<form method="dialog" id="login">
+<h3>مدیریت فروشگاه</h3>
+<input id="password" type="password" placeholder="رمز مدیریت" autocomplete="current-password" required>
+<button type="button" id="loginBtn">ورود</button>
+<button type="submit" class="secondary">بستن</button>
+<p id="message"></p>
+</form>
+<section id="panel" hidden>
+<h3>افزودن محصول جدید</h3>
+<input id="name" type="text" placeholder="نام محصول">
+<select id="category">
+<option value="baby">نوزاد</option>
+<option value="kids" selected>کودک</option>
+<option value="teen">نوجوان</option>
+<option value="women">زنانه</option>
+<option value="men">مردانه</option>
+</select>
+<textarea id="desc" placeholder="توضیحات محصول"></textarea>
+<input id="photo" type="file" accept="image/*">
+<button type="button" id="add">ثبت محصول</button>
+<div id="adminList"></div>
+<button type="button" id="logout" class="secondary">خروج از مدیریت</button>
+</section>
+</dialog>
+<script>
+const API='https://amir-api.arrrshiasaeidi.workers.dev';
+let token='',items=[],filter='all';
+const $=id=>document.getElementById(id);
+function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function load(){
+try{
+const r=await fetch(API+'/products');
+if(!r.ok)throw Error();
+items=await r.json();render();
+}catch(e){$('empty').textContent='اتصال به سرور برقرار نشد.'}
+}
+function render(){
+const shown=items.filter(x=>filter==='all'||x.category===filter);
+$('products').innerHTML=shown.map(x=>`<article class="product"><img src="${esc(x.image_data)}" alt="${esc(x.name)}"><h3>${esc(x.name)}</h3><p>${esc(x.description||'')}</p></article>`).join('');
+$('empty').style.display=shown.length?'none':'block';
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+filter=b.dataset.cat;
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');render();
+});
+$('adminToggle').onclick=()=>$('admin').showModal();
+$('loginBtn').onclick=async()=>{
+if(!$('password').value){$('message').textContent='رمز مدیریت را وارد کن.';return}
+$('message').textContent='در حال بررسی...';
+try{
+const r=await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('password').value})});
+const d=await r.json();
+if(!r.ok)throw Error(d.error||'ورود ناموفق بود');
+token=d.token;$('login').hidden=true;$('panel').hidden=false;adminItems();
+}catch(e){$('message').textContent=e.message}
+};
+function adminItems(){
+$('adminList').innerHTML=items.map(x=>`<div class="row"><span>${esc(x.name)}</span><button type="button" onclick="del('${esc(x.id)}')">حذف</button></div>`).join('');
+}
+window.del=async id=>{
+if(!confirm('این محصول حذف شود؟'))return;
+try{
+const r=await fetch(API+'/products/'+encodeURIComponent(id),{method:'DELETE',headers:{Authorization:'Bearer '+token}});
+if(!r.ok)throw Error('حذف انجام نشد');
+await load();adminItems();
+}catch(e){alert(e.message)}
+};
+$('add').onclick=async()=>{
+const file=$('photo').files[0],name=$('name').value.trim();
+if(!file||!name){alert('نام و عکس محصول را وارد کن.');return}
+if(file.size>3*1024*1024){alert('حجم عکس باید کمتر از ۳ مگابایت باشد.');return}
+try{
+const data=await new Promise((resolve,reject)=>{
+const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);
+});
+const r=await fetch(API+'/products',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({name,category:$('category').value,description:$('desc').value,image_data:data})});
+if(!r.ok)throw Error('ثبت محصول انجام نشد');
+$('name').value='';$('desc').value='';$('photo').value='';
+await load();adminItems();alert('محصول ثبت شد.');
+}catch(e){alert(e.message)}
+};
+$('logout').onclick=()=>{
+token='';$('panel').hidden=true;$('login').hidden=false;$('password').value='';$('message').textContent='';
+};
+load();
+</script>
+</body>
+</html>

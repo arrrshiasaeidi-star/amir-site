@@ -57,7 +57,14 @@ export default {
       }
 
       if (path === "/products" && req.method === "POST") {
-        const data = await req.json();
+        const contentType = req.headers.get("Content-Type") || "";
+        let data;
+        if (contentType.includes("application/x-www-form-urlencoded") || contentType.includes("multipart/form-data")) {
+          const form = await req.formData();
+          data = Object.fromEntries(form.entries());
+        } else {
+          data = await req.json();
+        }
         // پشتیبانی از نسخه‌های سایت که توکن را در بدنه یا هدر می‌فرستند
         data.token = data.token || bearerToken(req);
         const result = await addProduct(data, env);

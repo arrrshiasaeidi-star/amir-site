@@ -1,10 +1,10 @@
-name: Apply AMIR D1 migration (run once)
+name: Apply AMIR D1 migration and publish storefront (run once)
 
 on:
   workflow_dispatch:
 
 jobs:
-  migrate:
+  migrate-and-publish:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -15,3 +15,13 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: d1 execute amir-db --remote --file=schema_v2.sql --config wrangler.toml
+      - name: Prepare storefront assets
+        run: |
+          mkdir -p public
+          cp index.html style.css app.js public/
+      - name: Publish storefront
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler-site.toml

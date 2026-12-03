@@ -17,7 +17,8 @@ export async function addProduct(data, env) {
   const price = Math.round(Number(data.price));
   if (!name || !Number.isFinite(price) || price < 0) throw new Error("نام و قیمت معتبر الزامی است");
   const id = crypto.randomUUID();
-  const images = Array.isArray(data.images) ? data.images.slice(0, 6).map(x => clean(x, 500_000)) : [];
+  const images = Array.isArray(data.images) ? data.images.slice(0, 6).map(x => String(x ?? "")) : [];
+  if (images.some(x => x.length > 500_000)) throw new Error("حجم یکی از عکس‌ها زیاد است؛ عکس را کوچک‌تر کنید");
   if (images.some(x => !/^data:image\/(?:jpeg|png|webp);base64,/.test(x))) throw new Error("فرمت یکی از عکس‌ها معتبر نیست");
   if (images.join("").length > 1_400_000) throw new Error("حجم مجموع عکس‌ها زیاد است؛ تعداد عکس‌ها را کمتر کنید");
   const image = images.length ? "" : clean(data.image_data, 1_700_000);

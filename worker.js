@@ -3,8 +3,8 @@ const SITE_ORIGIN = "https://still-lake-f90d.arrrshiasaeidi.workers.dev";
 
 const cors = {
   "Access-Control-Allow-Origin": SITE_ORIGIN,
-  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
   "Access-Control-Max-Age": "86400",
   "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
 };
@@ -19,12 +19,12 @@ const reply = (data, status = 200) =>
   });
 
 async function digest(value) {
-  const bytes = await crypto.subtle.digest(
+  const b = await crypto.subtle.digest(
     "SHA-256",
     new TextEncoder().encode(value)
   );
 
-  return [...new Uint8Array(bytes)]
+  return [...new Uint8Array(b)]
     .map(x => x.toString(16).padStart(2, "0"))
     .join("");
 }
@@ -34,14 +34,7 @@ export default {
     const url = new URL(req.url);
     const path = url.pathname;
 
-    // پاسخ به درخواست اولیه مرورگر
     if (req.method === "OPTIONS") {
-      console.log("OPTIONS REQUEST", {
-        origin: req.headers.get("Origin"),
-        method: req.headers.get("Access-Control-Request-Method"),
-        headers: req.headers.get("Access-Control-Request-Headers")
-      });
-
       return new Response(null, {
         status: 200,
         headers: cors
@@ -85,9 +78,15 @@ export default {
           );
         }
 
-        const token = req.headers
-          .get("Authorization")
-          ?.replace("Bearer ", "");
+        let data = null;
+
+        if (req.method === "POST") {
+          data = await req.json();
+        }
+
+        const token = req.method === "POST"
+          ? data.token
+          : req.headers.get("Authorization")?.replace("Bearer ", "");
 
         const expected = await digest(
           env.ADMIN_PASSWORD + env.TOKEN_SALT
@@ -99,8 +98,6 @@ export default {
 
         // ثبت محصول
         if (req.method === "POST") {
-          const data = await req.json();
-
           if (!data.name || !data.image_data) {
             return reply({ error: "Missing data" }, 400);
           }

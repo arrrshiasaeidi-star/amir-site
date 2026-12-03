@@ -1,10 +1,6 @@
--- Run once against the existing amir-db D1 database.
--- This is an additive migration; it preserves existing product rows and the admin password.
-ALTER TABLE products ADD COLUMN images TEXT NOT NULL DEFAULT '[]';
-ALTER TABLE products ADD COLUMN price INTEGER NOT NULL DEFAULT 0;
-ALTER TABLE products ADD COLUMN variants TEXT NOT NULL DEFAULT '[]';
-ALTER TABLE products ADD COLUMN active INTEGER NOT NULL DEFAULT 1;
-
+-- Safe additive migration for the existing amir-db database.
+-- Product columns are added conditionally by migrate-amir-db.yml.
+-- Existing products and the admin password are preserved.
 CREATE TABLE IF NOT EXISTS orders (
  id TEXT PRIMARY KEY,
  customer_name TEXT NOT NULL,

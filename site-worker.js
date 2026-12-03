@@ -23,7 +23,18 @@ export default {
         init.body = request.body;
       }
 
-      return env.API.fetch(new Request(upstream, init));
+      try {
+        return await env.API.fetch(new Request(upstream, init));
+      } catch (error) {
+        return Response.json({
+          error: "API proxy request failed",
+          detail: String(error?.message || error || "Unknown proxy error"),
+          path: incoming.pathname
+        }, {
+          status: 502,
+          headers: { "Cache-Control": "no-store" }
+        });
+      }
     }
 
     return env.ASSETS.fetch(request);

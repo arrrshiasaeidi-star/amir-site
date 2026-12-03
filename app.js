@@ -1,4 +1,4 @@
-// Same-origin proxy keeps browser API calls on the storefront origin. (upstream probe)
+// Same-origin proxy keeps browser API calls on the storefront origin. (service binding proxy deployment)
 const API="/api";
 const $=id=>document.getElementById(id);const money=n=>new Intl.NumberFormat("fa-IR").format(Number(n)||0)+" تومان";const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let products=[],filter="all",cart=[],token="",variants=[],settings={};

@@ -36,7 +36,7 @@ export default {
 
     if (req.method === "OPTIONS") {
       return new Response(null, {
-        status: 200,
+        status: 204,
         headers: cors
       });
     }
@@ -61,32 +61,62 @@ export default {
           return reply({ error: "رمز اشتباه است" }, 401);
         }
 
+        if (!env.TOKEN_SALT) {
+          return reply({ error: "تنظیمات امنیتی انجام نشده" }, 503);
+        }
+
         return reply({
           token: await digest(password + env.TOKEN_SALT)
         });
       }
 
-      // ثبت یا حذف محصول
-      if (
-        (path === "/products" && req.method === "POST") ||
-        (path.startsWith("/products/") && req.method === "DELETE")
-      ) {
+      // ثبت محصول
+      if (path === "/products" && req.method === "POST") {
         if (!env.ADMIN_PASSWORD || !env.TOKEN_SALT) {
-          return reply(
-            { error: "تنظیمات امنیتی انجام نشده" },
-            503
-          );
+          return reply({ error: "تنظیمات امنیتی انجام نشده" }, 503);
         }
 
-        let data = null;
+        const data = await req.json();
 
-        if (req.method === "POST") {
-          data = await req.json();
+        const expected = await digest(
+          env.ADMIN_PASSWORD + env.TOKEN_SALT
+        );
+
+        if (data.token !== expected) {
+          return reply({ error: "Unauthorized" }, 401);
         }
 
-        const token = req.method === "POST"
-          ? data.token
-          : req.headers.get("Authorization")?.replace("Bearer ", "");
+        if (!data.name || !data.image_data) {
+          return reply({ error: "Missing data" }, 400);
+        }
+
+        const id = crypto.randomUUID();
+
+        await env.DB
+          .prepare(
+            "INSERT INTO products(id, name, category, description, image_data) VALUES(?,?,?,?,?)"
+          )
+          .bind(
+            id,
+            data.name,
+            data.category || "kids",
+            data.description || "",
+            data.image_data
+          )
+          .run();
+
+        return reply({ id }, 201);
+      }
+
+      // حذف محصول
+      if (path.startsWith("/products/") && req.method === "DELETE") {
+        if (!env.ADMIN_PASSWORD || !env.TOKEN_SALT) {
+          return reply({ error: "تنظیمات امنیتی انجام نشده" }, 503);
+        }
+
+        const token = req.headers
+          .get("Authorization")
+          ?.replace("Bearer ", "");
 
         const expected = await digest(
           env.ADMIN_PASSWORD + env.TOKEN_SALT
@@ -96,33 +126,6 @@ export default {
           return reply({ error: "Unauthorized" }, 401);
         }
 
-        // ثبت محصول
-        if (req.method === "POST") {
-          if (!data.name || !data.image_data) {
-            return reply({ error: "Missing data" }, 400);
-          }
-
-          const id = crypto.randomUUID();
-
-          await env.DB
-            .prepare(
-              "INSERT INTO products(id, name, category, description, image_data) VALUES(?,?,?,?,?)"
-            )
-            .bind(
-              id,
-              data.name,
-              data.category || "kids",
-              data.description || "",
-              data.image_data
-            )
-            .run();
-
-          console.log("PRODUCT SAVED", id);
-
-          return reply({ id }, 201);
-        }
-
-        // حذف محصول
         const id = path.split("/").pop();
 
         await env.DB
@@ -136,10 +139,10 @@ export default {
       return reply({ error: "Not found" }, 404);
 
     } catch (error) {
-      console.log("API ERROR", error.message);
+      console.log("API ERROR:", error.message);
 
       return reply({
-        error: "Server error"
+        error: error.message || "Server error"
       }, 500);
     }
   }

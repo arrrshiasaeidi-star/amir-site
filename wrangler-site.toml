@@ -1,7 +1,10 @@
 name = "amir-site"
+main = "site-worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
 [assets]
 directory = "./public"
+binding = "ASSETS"
 not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]

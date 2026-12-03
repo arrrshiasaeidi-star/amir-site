@@ -8,6 +8,8 @@ on:
       - "style.css"
       - "app.js"
       - "wrangler-site.toml"
+      - "site-worker.js"
+      - ".github/workflows/deploy-amir-storefront.yml"
   workflow_dispatch:
 
 jobs:

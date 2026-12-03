@@ -11,15 +11,29 @@ export async function getProducts(env) {
   ).all();
   return results.map(p => ({ ...p, images: json(p.images), variants: json(p.variants) }));
 }
+export async function uploadProductImage(data, env, origin) {
+  if (!await verifyToken(data.token, env)) throw new Error("Unauthorized");
+  if (!env.IMAGES) throw new Error("فضای ذخیره عکس هنوز فعال نشده است");
+  const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(data.image || ""));
+  if (!match) throw new Error("فرمت عکس معتبر نیست؛ عکس JPG، PNG یا WebP انتخاب کنید");
+  const binary = atob(match[2]);
+  if (binary.length > 5_000_000) throw new Error("حجم هر عکس نباید بیشتر از ۵ مگابایت باشد");
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const key = crypto.randomUUID() + (match[1] === "image/png" ? ".png" : match[1] === "image/webp" ? ".webp" : ".jpg");
+  await env.IMAGES.put(key, bytes, { httpMetadata: { contentType: match[1], cacheControl: "public, max-age=31536000, immutable" } });
+  return { url: origin + "/media/" + key };
+}
+
 export async function addProduct(data, env) {
   if (!await verifyToken(data.token, env)) throw new Error("Unauthorized");
   const name = clean(data.name, 160);
   const price = Math.round(Number(data.price));
   if (!name || !Number.isFinite(price) || price < 0) throw new Error("نام و قیمت معتبر الزامی است");
   const id = crypto.randomUUID();
-  const images = Array.isArray(data.images) ? data.images.slice(0, 6) : [];
+  const images = Array.isArray(data.images) ? data.images.slice(0, 6).map(x => clean(x, 1000)) : [];
+  if (images.some(x => !x.startsWith("https://amir-api.arrrshiasaeidi.workers.dev/media/"))) throw new Error("آدرس یکی از عکس‌ها معتبر نیست");
   const image = images.length ? "" : clean(data.image_data, 1_700_000);
-  if (images.join("").length > 1_700_000) throw new Error("حجم مجموع عکس‌ها زیاد است؛ عکس‌ها را کم‌حجم‌تر انتخاب کنید");
   const variants = Array.isArray(data.variants) ? data.variants.slice(0, 80) : [];
   await env.DB.prepare(
     "INSERT INTO products(id,name,category,description,image_data,images,price,variants,active) VALUES(?,?,?,?,?,?,?,?,1)"

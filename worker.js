@@ -1,5 +1,4 @@
-
-import { createToken, verifyToken } from "./auth.js";
+import { createToken } from "./auth.js";
 import {
   getProducts,
   addProduct,
@@ -24,6 +23,10 @@ function reply(data, status = 200) {
       "Content-Type": "application/json"
     }
   });
+}
+
+function bearerToken(req) {
+  return req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") || "";
 }
 
 export default {
@@ -55,26 +58,21 @@ export default {
 
       if (path === "/products" && req.method === "POST") {
         const data = await req.json();
+        // پشتیبانی از نسخه‌های سایت که توکن را در بدنه یا هدر می‌فرستند
+        data.token = data.token || bearerToken(req);
         const result = await addProduct(data, env);
         return reply(result, 201);
       }
 
       if (path.startsWith("/products/") && req.method === "DELETE") {
-        const token = req.headers
-          .get("Authorization")
-          ?.replace("Bearer ", "");
-
         const id = path.split("/").pop();
-        return reply(await deleteProduct(id, token, env));
+        return reply(await deleteProduct(id, bearerToken(req), env));
       }
 
       return reply({ error: "Not found" }, 404);
-
     } catch (error) {
       console.log("API ERROR:", error.message);
-
       const status = error.message === "Unauthorized" ? 401 : 500;
-
       return reply({
         error: error.message || "Server error"
       }, status);

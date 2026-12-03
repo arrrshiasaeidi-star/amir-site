@@ -41,6 +41,24 @@ export default {
     }
 
     try {
+      // Health check: verify D1 read and a tiny transactional write/delete.
+      // The diagnostic row is inserted and removed in the same D1 batch.
+      if (path === "/health" && req.method === "GET") {
+        const started = Date.now();
+        const id = "health-" + crypto.randomUUID();
+        const batch = await env.DB.batch([
+          env.DB.prepare(
+            "INSERT INTO products(id, name, category, description, image_data) VALUES(?,?,?,?,?)"
+          ).bind(id, "__healthcheck__", "kids", "", "health-check"),
+          env.DB.prepare("DELETE FROM products WHERE id = ?").bind(id)
+        ]);
+        return reply({
+          ok: true,
+          d1_batch: batch.length === 2,
+          elapsed_ms: Date.now() - started
+        });
+      }
+
       if (path === "/products" && req.method === "GET") {
         return reply(await getProducts(env));
       }

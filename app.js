@@ -1,4 +1,4 @@
-const API="https://amir-api.arrrshiasaeidi.workers.dev";
+const API="/api";
 const $=id=>document.getElementById(id);const money=n=>new Intl.NumberFormat("fa-IR").format(Number(n)||0)+" تومان";const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let products=[],filter="all",cart=[],token="",variants=[],settings={};
 async function api(path,opts={}){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),45000);try{const r=await fetch(API+path,{...opts,signal:controller.signal,headers:{"Content-Type":"application/json",...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"ارتباط با سرور برقرار نشد");return d}catch(e){if(e.name==="AbortError")throw Error("سرور در ۴۵ ثانیه پاسخ نداد؛ اتصال اینترنت یا حجم عکس‌ها را بررسی کنید و دوباره تلاش کنید.");throw e}finally{clearTimeout(timer)}}

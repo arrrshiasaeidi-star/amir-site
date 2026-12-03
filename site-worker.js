@@ -4,6 +4,18 @@ export default {
   async fetch(request, env) {
     const incoming = new URL(request.url);
 
+    if (incoming.pathname === "/api/_proxy-health") {
+      const probeUrl = new URL("/health", API_ORIGIN);
+      const probeHeaders = new Headers(request.headers);
+      probeHeaders.delete("host");
+      probeHeaders.delete("origin");
+      const probe = await env.API.fetch(new Request(probeUrl, {
+        method: "GET",
+        headers: probeHeaders
+      }));
+      return Response.json({ url: probeUrl.toString(), status: probe.status, body: await probe.text() });
+    }
+
     if (incoming.pathname.startsWith("/api/")) {
       const upstream = new URL(incoming.pathname.slice("/api".length), API_ORIGIN);
       upstream.search = incoming.search;

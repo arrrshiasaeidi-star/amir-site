@@ -6,7 +6,3 @@ compatibility_date = "2026-12-01"
 binding = "DB"
 database_name = "amir-db"
 database_id = "42e43c28-40ca-4502-9cfe-218315d90157"
-
-[[r2_buckets]]
-binding = "IMAGES"
-bucket_name = "amir-images"

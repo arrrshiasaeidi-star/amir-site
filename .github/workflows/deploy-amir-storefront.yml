@@ -39,3 +39,12 @@ jobs:
           status="$(curl --silent --show-error -o /tmp/api-proxy-body -w '%{http_code}' -X POST "$SITE/api/products?smoke=${GITHUB_RUN_ID}" -H 'Content-Type: text/plain;charset=UTF-8' --data '{"token":"invalid"}')"
           cat /tmp/api-proxy-body
           test "$status" = "401"
+          python - <<'PY'
+          import json
+          with open("/tmp/large-product-request.json", "w") as f:
+              json.dump({"token":"invalid","images":["data:image/jpeg;base64," + "A"*800000]}, f)
+          PY
+          large_status="$(curl --silent --show-error -o /tmp/api-proxy-large-body -w '%{http_code}' -X POST "$SITE/api/products?large-smoke=${GITHUB_RUN_ID}" -H 'Content-Type: text/plain;charset=UTF-8' --data-binary @/tmp/large-product-request.json)"
+          echo "Large upload proxy status: $large_status"
+          cat /tmp/api-proxy-large-body
+          test "$large_status" = "401"

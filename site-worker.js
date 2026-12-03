@@ -4,6 +4,11 @@ export default {
   async fetch(request, env) {
     const incoming = new URL(request.url);
 
+    if (incoming.pathname === "/api/_proxy-health") {
+      const probe = await env.API.fetch(new Request("https://amir-api.internal/health"));
+      return Response.json({ status: probe.status, body: await probe.text() });
+    }
+
     if (incoming.pathname.startsWith("/api/")) {
       const upstream = new URL(incoming.pathname.slice("/api".length), API_ORIGIN);
       upstream.search = incoming.search;

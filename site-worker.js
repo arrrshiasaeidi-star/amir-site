@@ -5,7 +5,13 @@ export default {
     const incoming = new URL(request.url);
 
     if (incoming.pathname === "/api/_proxy-health") {
-      return Response.json({ ok: true, service: "amir-storefront-proxy" });
+      const probe = await fetch(API_ORIGIN + "/health");
+      return Response.json({
+        ok: probe.ok,
+        status: probe.status,
+        body: await probe.text(),
+        service: "amir-storefront-proxy"
+      });
     }
 
     if (incoming.pathname.startsWith("/api/")) {

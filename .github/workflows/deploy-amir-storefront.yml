@@ -27,3 +27,15 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4"
           command: deploy --config wrangler-site.toml
+
+      - name: Smoke test same-origin API proxy
+        shell: bash
+        run: |
+          set -euo pipefail
+          SITE="https://amir-site.arrrshiasaeidi.workers.dev"
+          health="$(curl --fail --silent --show-error "$SITE/api/health?smoke=${GITHUB_RUN_ID}")"
+          echo "$health"
+          [[ "$health" == *'"service":"amir-api"'* ]]
+          status="$(curl --silent --show-error -o /tmp/api-proxy-body -w '%{http_code}' -X POST "$SITE/api/products?smoke=${GITHUB_RUN_ID}" -H 'Content-Type: text/plain;charset=UTF-8' --data '{"token":"invalid"}')"
+          cat /tmp/api-proxy-body
+          test "$status" = "401"

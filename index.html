@@ -1,88 +1,42 @@
-
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f5ef">
-  <title>AMIR | Fashion Center</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f4ee"><meta name="description" content="AMIR Fashion Center | پوشاک خانواده">
+<title>AMIR | Fashion Center</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header class="site-header">
+ <div class="topline"><span>AMIR</span><small>FASHION CENTER</small></div>
+ <p>پوشاک امیر · انتخابی برای تمام خانواده</p>
+ <button class="cart-button" id="cartOpen" type="button">سبد خرید <b id="cartCount">۰</b></button>
+</header>
+<section class="hero"><div><span class="eyebrow">AMIR COLLECTION</span><h1>انتخابی شایسته<br>برای تمام خانواده</h1><p>مجموعه‌ای از پوشاک نوزاد، کودک، نوجوان و بزرگسال</p><a href="#catalog">مشاهده محصولات</a></div><div class="hero-mark">A<span>.</span></div></section>
+<nav id="filters" class="filters" aria-label="دسته‌بندی محصولات">
+ <button data-cat="all" class="active">همه</button><button data-cat="baby">نوزاد</button><button data-cat="kids">کودک</button><button data-cat="teen">نوجوان</button><button data-cat="women">زنانه</button><button data-cat="men">مردانه</button>
+</nav>
+<main id="catalog"><div class="section-head"><div><span class="eyebrow">THE COLLECTION</span><h2>محصولات AMIR</h2></div><span id="productCount"></span></div><div id="products" class="products"></div><p id="empty" class="empty">محصولی برای نمایش وجود ندارد.</p></main>
+<footer><div class="footer-brand">AMIR <small>FASHION CENTER</small></div><p>پوشاک امیر · همراه انتخاب‌های روزمره خانواده</p><small>برای راهنمایی سفارش، از طریق واتساپ با ما در ارتباط باشید.</small></footer>
+<button id="adminToggle" class="admin-fab" type="button" aria-label="مدیریت فروشگاه">⚙</button>
 
-  <header>
-    <div class="brand">
-      <span>AMIR</span>
-      <small>FASHION CENTER</small>
-    </div>
-    <p>پوشاک امیر · انتخابی برای تمام خانواده</p>
-  </header>
-
-  <nav id="filters">
-    <button data-cat="all" class="active">همه</button>
-    <button data-cat="baby">نوزاد</button>
-    <button data-cat="kids">کودک</button>
-    <button data-cat="teen">نوجوان</button>
-    <button data-cat="women">زنانه</button>
-    <button data-cat="men">مردانه</button>
-  </nav>
-
-  <main>
-    <div id="products" class="products"></div>
-    <p id="empty">محصولات جدید به‌زودی</p>
-  </main>
-
-  <footer>
-    AMIR · FASHION CENTER
-    <br>
-    <small>خرید حضوری در فروشگاه</small>
-  </footer>
-
-  <button id="adminToggle" aria-label="مدیریت فروشگاه">⚙</button>
-
-  <dialog id="admin">
-    <form method="dialog" id="login">
-      <h2>مدیریت فروشگاه</h2>
-
-      <input
-        id="password"
-        type="password"
-        placeholder="رمز مدیریت"
-        autocomplete="current-password"
-        required
-      >
-
-      <button type="button" id="loginBtn">ورود</button>
-      <button type="submit" class="secondary">بستن</button>
-    </form>
-
-    <section id="panel" hidden>
-      <h2>افزودن محصول</h2>
-
-      <input id="name" type="text" placeholder="نام محصول">
-
-      <select id="category">
-        <option value="baby">نوزاد</option>
-        <option value="kids">کودک</option>
-        <option value="teen">نوجوان</option>
-        <option value="women">زنانه</option>
-        <option value="men">مردانه</option>
-      </select>
-
-      <textarea id="desc" placeholder="توضیحات محصول"></textarea>
-
-      <input id="photo" type="file" accept="image/*">
-
-      <button type="button" id="add">ثبت محصول</button>
-
-      <div id="adminList"></div>
-
-      <button type="button" id="logout" class="secondary">
-        خروج از مدیریت
-      </button>
-    </section>
-  </dialog>
-
-  <script src="app.js"></script>
-</body>
-</html>
+<dialog id="productDialog" class="modal"><button class="close" data-close="productDialog">×</button><div id="productDetail"></div></dialog>
+<dialog id="cartDialog" class="modal"><button class="close" data-close="cartDialog">×</button><span class="eyebrow">YOUR SELECTION</span><h2>سبد خرید</h2><div id="cartLines"></div><div class="total-row"><span>مبلغ کل</span><strong id="cartTotal">۰ تومان</strong></div><button id="checkoutStart" class="primary wide">ادامه و ثبت سفارش</button></dialog>
+<dialog id="checkoutDialog" class="modal"><button class="close" data-close="checkoutDialog">×</button><span class="eyebrow">CHECKOUT</span><h2>اطلاعات و نشانی</h2><form id="checkoutForm" class="form-grid">
+<label>نام و نام خانوادگی<input name="name" required maxlength="120"></label><label>شماره تماس<input name="phone" required inputmode="tel" maxlength="30"></label>
+<label>استان<input name="province" required></label><label>شهر<input name="city" required></label>
+<label class="full">نشانی کامل<input name="address" required maxlength="500"></label><label class="full">کد پستی (اختیاری)<input name="postal_code" inputmode="numeric"></label>
+<button class="primary wide full" type="submit">صدور پیش‌فاکتور</button></form></dialog>
+<dialog id="invoiceDialog" class="modal"><button class="close" data-close="invoiceDialog">×</button><div id="invoiceContent"></div></dialog>
+<dialog id="admin" class="modal admin-modal"><button class="close" data-close="admin">×</button><div id="adminLogin"><span class="eyebrow">PRIVATE ACCESS</span><h2>مدیریت AMIR</h2><form id="loginForm"><label>رمز مدیریت<input id="password" type="password" required autocomplete="current-password"></label><button class="primary wide">ورود</button></form></div>
+<div id="adminPanel" hidden><span class="eyebrow">AMIR CONTROL PANEL</span><h2>پنل مدیریت</h2><div class="tabs"><button data-tab="products" class="active">محصولات</button><button data-tab="orders">سفارش‌ها</button><button data-tab="settings">تنظیمات</button></div>
+<section id="tab-products"><h3>افزودن محصول</h3><form id="productForm" class="form-grid">
+<label>نام محصول<input name="name" required></label><label>دسته‌بندی<select name="category"><option value="baby">نوزاد</option><option value="kids" selected>کودک</option><option value="teen">نوجوان</option><option value="women">زنانه</option><option value="men">مردانه</option></select></label>
+<label>قیمت هر عدد (تومان)<input name="price" type="number" min="0" required></label><label>عکس‌های محصول<input name="photos" type="file" accept="image/*" multiple></label>
+<label class="full">توضیحات<textarea name="description" rows="2"></textarea></label>
+<div class="full variant-builder"><b>رنگ و سایز و موجودی</b><div class="variant-fields"><input id="vColor" placeholder="رنگ (مثلاً کرم)"><input id="vSize" placeholder="سایز"><input id="vStock" type="number" min="0" placeholder="تعداد"></div><button type="button" id="addVariant" class="secondary">افزودن ترکیب</button><div id="variantList"></div></div>
+<button class="primary wide full">ثبت محصول</button></form><div id="adminProducts"></div></section>
+<section id="tab-orders" hidden><h3>سفارش‌های مشتریان</h3><div id="adminOrders"></div></section>
+<section id="tab-settings" hidden><h3>اطلاعات پرداخت و ارتباط</h3><form id="settingsForm" class="form-grid"><label>نام صاحب کارت<input name="card_holder"></label><label>شماره کارت<input name="card_number" inputmode="numeric"></label><label class="full">شماره واتساپ بیزینس با کد کشور<input name="whatsapp_number" placeholder="98912xxxxxxx"></label><label class="full">توضیحات ارسال<input name="shipping_note"></label><button class="primary wide full">ذخیره تنظیمات</button></form><p class="hint">این اطلاعات فقط از پنل مدیریت قابل تغییر است.</p></section>
+<button id="logout" class="secondary">خروج از مدیریت</button></div></dialog>
+<script src="app.js"></script>
+</body></html>

@@ -1,5 +1,5 @@
 import { createToken } from "./auth.js";
-import { getProducts,addProduct,updateProduct,deleteProduct,createOrder,listOrders,setOrderStatus,getSettings,saveSettings } from "./products.js";
+import { getProducts,addProduct,uploadProductImage,updateProduct,deleteProduct,createOrder,listOrders,setOrderStatus,getSettings,saveSettings } from "./products.js";
 
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Allow-Methods":"GET, POST, PUT, PATCH, DELETE, OPTIONS","Access-Control-Max-Age":"86400"};
 function reply(data,status=200){return new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json; charset=utf-8"}})}
@@ -10,6 +10,16 @@ export default {async fetch(req,env){
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
  try{
   if(path==="/health"&&req.method==="GET")return reply({ok:true,service:"amir-api"});
+  if(path.startsWith("/media/")&&req.method==="GET"){
+   if(!env.IMAGES)return reply({error:"Image storage unavailable"},503);
+   const key=decodeURIComponent(path.slice(7));
+   if(!key||key.includes("/")||key.includes(".."))return reply({error:"Not found"},404);
+   const object=await env.IMAGES.get(key);
+   if(!object)return reply({error:"Not found"},404);
+   const headers={...cors,"Content-Type":object.httpMetadata?.contentType||"application/octet-stream","Cache-Control":object.httpMetadata?.cacheControl||"public, max-age=86400","ETag":object.httpEtag};
+   return new Response(object.body,{headers});
+  }
+  if(path==="/media"&&req.method==="POST")return reply(await uploadProductImage(await body(req),env,new URL(req.url).origin),201);
   if(path==="/products"&&req.method==="GET")return reply(await getProducts(env));
   if(path==="/settings"&&req.method==="GET")return reply(await getSettings(env));
   if(path==="/login"&&req.method==="POST"){const {password}=await req.json();const token=await createToken(password,env);if(!token)return reply({error:"رمز اشتباه است"},401);return reply({token});}

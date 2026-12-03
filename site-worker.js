@@ -34,7 +34,17 @@ export default {
         init.body = request.body;
       }
 
-      return env.API.fetch(new Request(upstream, init));
+      const response = await env.API.fetch(new Request(upstream, init));
+      if (incoming.pathname === "/api/health") {
+        return Response.json({
+          path: incoming.pathname,
+          upstream: upstream.toString(),
+          method: request.method,
+          status: response.status,
+          body: await response.clone().text()
+        });
+      }
+      return response;
     }
 
     return env.ASSETS.fetch(request);

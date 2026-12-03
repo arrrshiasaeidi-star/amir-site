@@ -18,7 +18,8 @@ export async function addProduct(data, env) {
   if (!name || !Number.isFinite(price) || price < 0) throw new Error("نام و قیمت معتبر الزامی است");
   const id = crypto.randomUUID();
   const images = Array.isArray(data.images) ? data.images.slice(0, 6) : [];
-  const image = clean(data.image_data, 3_800_000) || images[0] || "";
+  const image = clean(data.image_data, 1_700_000) || images[0] || "";
+  if (images.join("").length > 1_700_000) throw new Error("حجم مجموع عکس‌ها زیاد است؛ عکس‌ها را کم‌حجم‌تر انتخاب کنید");
   const variants = Array.isArray(data.variants) ? data.variants.slice(0, 80) : [];
   await env.DB.prepare(
     "INSERT INTO products(id,name,category,description,image_data,images,price,variants,active) VALUES(?,?,?,?,?,?,?,?,1)"

@@ -16,10 +16,14 @@ export default {
 
       const init = {
         method: request.method,
-        headers
+        headers,
+        redirect: "manual"
       };
 
       if (request.method !== "GET" && request.method !== "HEAD") {
+        // The incoming browser Content-Length may not match the streamed body
+        // after the Worker forwards it through the service binding.
+        headers.delete("content-length");
         init.body = request.body;
       }
 
